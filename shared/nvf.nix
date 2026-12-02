@@ -21,34 +21,24 @@ in {
     settings.vim = {
       viAlias = true;
       vimAlias = true;
-      lazy.enable = true; # nvf's lz.n lazy loading (re-enabled now that lazy.nvim is removed)
+      lazy.enable = true;
 
-      # Phase 4: Theme — tinted-vim with base16-harmonic16-dark
-      # To switch to stylix theming instead: remove tinted-vim from startPlugins,
-      # remove luaConfigRC.theme, and enable stylix.targets.nvf in theme.nix.
-      # Note: stylix uses base16-nvim which maps colors differently than tinted-vim.
-      #
-      # Phases 6+: hover.nvim (no nvf module), lsp-colors, none-ls (for hadolint)
-      # Phases 9-11: VCS, UI, tpope/utility plugins — all managed by nvf startPlugins
       startPlugins = with pkgs.vimPlugins; [
         tinted-vim
         hover-nvim
         lsp-colors-nvim
         none-ls-nvim
-        # Phase 9: VCS (no nvf modules)
         vim-fugitive
         vim-rhubarb
         hunk-nvim
         jj-nvim
         gh-nvim
         litee-nvim
-        # Phase 10: UI (lualine via nvf module; rest here)
         bufferline-nvim
         nvim-web-devicons
         neoscroll-nvim
         dressing-nvim
         vim-better-whitespace
-        # Phase 11: tpope + utilities
         vim-repeat
         vim-surround
         vim-unimpaired
@@ -58,18 +48,13 @@ in {
         vim-tmux-navigator
         vim-textobj-user
         vim-textobj-entire
-        # vim-vinegar
-        # Phase 11: Language/filetype plugins
         vim-beancount
         vim-cue
         glow-nvim
         todo-txt-vim
-        # Phase 11: mini.nvim (ai, indentscope, bufremove)
         mini-nvim
-        # Note: curl-nvim, vim-system-copy, vim-cooklang not in nixpkgs — skipped
       ];
 
-      # Phase 5: Treesitter
       treesitter = {
         enable = true;
         grammars = with pkgs.vimPlugins.nvim-treesitter.builtGrammars; [
@@ -91,10 +76,6 @@ in {
 
       additionalRuntimePaths = [./nvim-queries];
 
-      # Phase 8: Telescope
-      # telescope-undo loaded via extensions; <C-p><C-h> (oldfiles) and
-      # <C-p><C-u> (undo) added in vim.keymaps since nvf has no mapping for them.
-      # NOTE: investigate <C-p><C-h> if it stops working — chord bindings depend on timeoutlen.
       telescope = {
         enable = true;
         extensions = [
@@ -128,7 +109,6 @@ in {
           lspDocumentSymbols = "<C-p><C-o>";
           lspWorkspaceSymbols = null;
           lspReferences = "r<C-]>";
-          # Disable nvf defaults not in my workflow
           helpTags = null;
           resume = null;
           gitFiles = null;
@@ -146,9 +126,6 @@ in {
         };
       };
 
-      # Phase 9: Gitsigns
-      # Mappings overridden from nvf defaults (<leader>h*) to match previous config (<leader>g*).
-      # Text object `ih` (select_hunk) added in luaConfigRC.plugins-setup.
       git.gitsigns = {
         enable = true;
         mappings = {
@@ -159,25 +136,17 @@ in {
           resetBuffer = "<leader>gR";
           previewHunk = "<leader>gp";
           blameLine = "<leader>gb";
-          # toggleBlame stays at nvf default: <leader>tb
           diffThis = "<leader>gd";
           diffProject = "<leader>gD";
-          # toggleDeleted stays at nvf default: <leader>td
         };
       };
 
-      # Phase 10: Lualine statusline
       statusline.lualine.enable = true;
 
-      # Phase 6: LSP built-in modules
-      # lsp.enable required for trouble to activate (trouble checks vim.lsp.enable).
-      # Enabling it also adds nvf's default <leader>lg* LSP keymaps (buffer-local).
       lsp = {
         enable = true;
         formatOnSave = true;
 
-        # Phase 8: Trouble (v2 API: "toggle diagnostics", not "workspace_diagnostics")
-        # Default nvf mappings disabled — using <C-x><C-*> keymaps in vim.keymaps.
         trouble = {
           enable = true;
           mappings = {
@@ -190,18 +159,10 @@ in {
           };
         };
 
-        # lspSignature removed — incompatible with blink.cmp.
-        # Using blink.cmp's built-in signature feature instead (see autocomplete.blink-cmp.setupOpts).
       };
 
-      # Phase 8: Todo-comments
       notes.todo-comments.enable = true;
 
-      # Phase 7: Completion — blink.cmp
-      # "enter" preset: CR confirms, S-Tab goes prev. Tab overridden to accept (not select_next).
-      # Old nvim-cmp had C-Space (trigger), C-e (close), C-b/C-f (scroll docs).
-      # These can be added via setupOpts.keymap if needed in the future.
-      # Cmdline "/" with buffer source is also not configured (was in old setup).
       autocomplete.blink-cmp = {
         enable = true;
         setupOpts = {
@@ -219,13 +180,10 @@ in {
             accept.auto_brackets.enabled = false;
             documentation.auto_show = true;
           };
-          signature.enabled = true; # replaces lsp-signature (incompatible with blink.cmp)
+          signature.enabled = true;
         };
       };
 
-      # Phase 6: Language modules (LSP + formatters)
-      # docker has no nvf module — dockerls configured in luaConfigRC.lsp-custom
-      # cue, mojo, ty have no nvf module — configured in luaConfigRC.lsp-custom
       utility.oil-nvim.enable = true;
       languages = {
         lua = {
@@ -285,8 +243,6 @@ in {
         };
       };
 
-      # JetBrains' official Kotlin server is not packaged by nvf yet. Keep the
-      # language module for Treesitter and ktlint, and register the LSP here.
       lsp.servers.kotlin-lsp = {
         cmd = ["${lib.getExe kotlinLsp}" "--stdio"];
         cmd_env.IJ_JAVA_OPTIONS = lib.generators.mkLuaInline ''
@@ -306,35 +262,11 @@ in {
         ];
       };
 
-      # nvf's Kotlin module exposes ktlint diagnostics but not formatting.
       formatter.conform-nvim.setupOpts = {
-        # Leave Kotlin's formatter list empty so Conform uses its configured
-        # LSP fallback. To restore ktlint, uncomment this block and replace
-        # the empty formatter list with the commented mapping below.
-        /*
-        formatters.ktlint = {
-          command = lib.getExe pkgs.ktlint;
-          args = [
-            "--format"
-            "$FILENAME"
-            "--log-level=none"
-          ];
-          # ktlint 1.8.0's stdin formatter treats Kotlin's `%` operator as a
-          # printf conversion and crashes. Let Conform format a same-directory
-          # temporary file instead; this also preserves .editorconfig lookup.
-          stdin = false;
-          # ktlint exits 1 when unfixable lint violations remain, even when it
-          # successfully writes all safe formatting changes to the file.
-          exit_codes = [0 1];
-        };
-        formatters_by_ft.kotlin = ["ktlint"];
-        */
         formatters_by_ft.kotlin = [];
       };
 
       luaConfigRC = {
-        # Treesitter's Kotlin indent expression currently returns column zero
-        # for new lines. Use Neovim's Kotlin indent script instead.
         kotlin-indent = ''
           vim.api.nvim_create_autocmd("FileType", {
             pattern = "kotlin",
@@ -348,9 +280,6 @@ in {
           })
         '';
 
-        # nvf's synchronous format-on-save timeout is 500 ms. ktlint starts a
-        # JVM, so give Kotlin buffers enough time while preserving the existing
-        # timeout for faster formatters.
         kotlin-format-timeout = ''
           require("conform").setup({
             format_on_save = function(bufnr)
@@ -364,16 +293,10 @@ in {
           })
         '';
 
-        # Phase 6: Override Python conform formatters to use built-in ruff formatters.
-        # nvf's ruff and ruff-check don't pass --stdin-filename, so ruff can't find
-        # pyproject.toml and ignores project rules (including isort/I). Conform's
-        # built-in ruff_organize_imports and ruff_format pass --stdin-filename correctly.
         python-format-override = ''
           require("conform").formatters_by_ft.python = { "ruff_organize_imports", "ruff_format" }
         '';
 
-        # Phase 6: LspAttach keymaps (buffer-local, can't use vim.keymaps)
-        # nvf's lsp.enable also adds <leader>lg* keymaps via its own LspAttach handler
         lsp-attach = ''
           vim.api.nvim_create_autocmd("LspAttach", {
             group = vim.api.nvim_create_augroup("UserLspConfig", {}),
@@ -488,10 +411,7 @@ in {
           })
         '';
 
-        # Phase 6: Servers without nvf language modules + hadolint + hover.nvim
-        # package.path hacks removed — lazy.nvim is gone, startPlugins work via normal rtp
         lsp-custom = ''
-          -- dockerls
           vim.lsp.config("dockerls", {
             settings = {
               docker = {
@@ -503,7 +423,6 @@ in {
           })
           vim.lsp.enable("dockerls")
 
-          -- ty (Python type checker, no built-in neovim config)
           vim.lsp.config("ty", {
             cmd = { "ty", "server" },
             filetypes = { "python" },
@@ -512,11 +431,9 @@ in {
           })
           vim.lsp.enable("ty")
 
-          -- cue, mojo
           vim.lsp.enable("cue")
           vim.lsp.enable("mojo")
 
-          -- hls custom settings (nvf enables it, we override)
           vim.lsp.config("hls", {
             filetypes = { "haskell", "lhaskell", "cabal" },
             settings = {
@@ -528,13 +445,11 @@ in {
             },
           })
 
-          -- Hadolint via none-ls (no docker language module in nvf)
           local null_ls = require("null-ls")
           null_ls.setup({
             sources = { null_ls.builtins.diagnostics.hadolint },
           })
 
-          -- hover.nvim
           require("hover").setup({
             init = function() require("hover.providers.lsp") end,
             preview_opts = { border = nil },
@@ -547,18 +462,14 @@ in {
           vim.keymap.set("n", "<C-y>", require("hover").hover, { desc = "hover.nvim" })
         '';
 
-        # Phase 9-11: Plugin setup (VCS, UI, mini, gitsigns text object)
         plugins-setup = ''
-          -- Phase 9: VCS
           require("hunk").setup()
           require("jj").setup({})
           require("litee.lib").setup()
           require("litee.gh").setup()
 
-          -- Phase 9: Gitsigns text object (nvf sets global keymaps; this adds the text object)
           vim.keymap.set({"o", "x"}, "ih", ":<C-U>Gitsigns select_hunk<CR>")
 
-          -- Phase 10: UI
           require("bufferline").setup({ options = { diagnostics = "nvim_lsp" } })
           require("neoscroll").setup({
             hide_cursor = false,
@@ -566,7 +477,6 @@ in {
           })
           require("dressing").setup({})
 
-          -- Phase 11: mini.nvim
           require("mini.ai").setup()
           require("mini.indentscope").setup()
           require("mini.bufremove").setup()
@@ -577,12 +487,7 @@ in {
           vim.cmd("colorscheme base16-harmonic16-dark")
         '';
 
-        # Phase 13: After/syntax customizations
-        # Previously in nvim/after/syntax/{markdown,python}.vim — converted to Syntax autocmds
-        # so the nvim/ directory can be removed in phase 14.
-        # The Syntax event fires after the filetype's syntax file is loaded (same timing as after/syntax/).
         after-syntax = ''
-          -- markdown: YAML frontmatter highlighting
           vim.api.nvim_create_autocmd("Syntax", {
             pattern = "markdown",
             group = vim.api.nvim_create_augroup("after_syntax_markdown", { clear = true }),
@@ -595,7 +500,6 @@ in {
             end,
           })
 
-          -- python: kwargs, match/case keywords, constants, dunders
           vim.api.nvim_create_autocmd("Syntax", {
             pattern = "python",
             group = vim.api.nvim_create_augroup("after_syntax_python", { clear = true }),
@@ -639,7 +543,6 @@ in {
         '';
       };
 
-      # Phase 1: Options
       globals = {
         mapleader = " ";
         maplocalleader = ",";
@@ -675,7 +578,6 @@ in {
         completeopt = "menu,menuone,noselect";
       };
 
-      # Phase 2: Keymaps
       keymaps = [
         {
           key = "<space>";
@@ -712,7 +614,6 @@ in {
           action = '':set paste<CR>o<esc>"*]p:set nopaste<cr>'';
           desc = "Paste from clipboard";
         }
-        # Disable arrow keys
         {
           key = "<Up>";
           mode = ["n" "i"];
@@ -733,14 +634,12 @@ in {
           mode = ["n" "i"];
           action = "<NOP>";
         }
-        # Buffer management
         {
           key = "<leader>bd";
           mode = ["n"];
           action = ":bp<CR>:bd #<CR>";
           desc = "Delete buffer";
         }
-        # Tmux navigation
         {
           key = "<C-h>";
           mode = ["n"];
@@ -769,7 +668,6 @@ in {
           silent = true;
           desc = "Tmux right";
         }
-        # Diagnostics
         {
           key = "<space>e";
           mode = ["n"];
@@ -798,7 +696,6 @@ in {
           silent = true;
           desc = "Diagnostic loclist";
         }
-        # Phase 8: Trouble (v2 API — commands changed from v1: workspace_diagnostics → diagnostics)
         {
           key = "<C-x><C-x>";
           mode = ["n"];
@@ -834,8 +731,6 @@ in {
           silent = true;
           desc = "Trouble quickfix";
         }
-        # Phase 8: Extra telescope keymaps (not covered by nvf telescope.mappings)
-        # <C-p><C-p> duplicates <C-p> (open telescope picker)
         {
           key = "<C-p><C-p>";
           mode = ["n"];
@@ -843,7 +738,6 @@ in {
           silent = true;
           desc = "Telescope";
         }
-        # <C-p><C-h> — oldfiles; NOTE: if this stops working, check timeoutlen chord handling
         {
           key = "<C-p><C-h>";
           mode = ["n"];
@@ -851,7 +745,6 @@ in {
           silent = true;
           desc = "Telescope oldfiles";
         }
-        # <C-p><C-t> — dynamic workspace symbols (interactive query)
         {
           key = "<C-p><C-t>";
           mode = ["n"];
@@ -859,7 +752,6 @@ in {
           silent = true;
           desc = "Telescope dynamic workspace symbols";
         }
-        # <C-p><C-u> — telescope-undo extension
         {
           key = "<C-p><C-u>";
           mode = ["n"];
@@ -877,9 +769,6 @@ in {
 
       ];
 
-      # hover.nvim keymap is set in luaConfigRC.lsp-custom after hover is required
-
-      # Phase 3: Autocommands
       augroups = [
         {
           name = "highlight_cmds";
@@ -962,8 +851,6 @@ in {
         }
       ];
 
-      # luaConfigRC.existing-config removed — lazy.nvim bootstrap no longer needed.
-      # All plugins now managed by nvf startPlugins and nvf module system.
     };
   };
 }
