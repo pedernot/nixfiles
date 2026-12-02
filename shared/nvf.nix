@@ -58,7 +58,7 @@ in {
         vim-tmux-navigator
         vim-textobj-user
         vim-textobj-entire
-        vim-vinegar
+        # vim-vinegar
         # Phase 11: Language/filetype plugins
         vim-beancount
         vim-cue
@@ -226,6 +226,7 @@ in {
       # Phase 6: Language modules (LSP + formatters)
       # docker has no nvf module — dockerls configured in luaConfigRC.lsp-custom
       # cue, mojo, ty have no nvf module — configured in luaConfigRC.lsp-custom
+      utility.oil-nvim.enable = true;
       languages = {
         lua = {
           enable = true;
@@ -866,6 +867,14 @@ in {
           silent = true;
           desc = "Telescope undo";
         }
+        {
+          key = "-";
+          mode = ["n"];
+          action = "<cmd>Oil<cr>";
+          silent = true;
+          desc = "Open parent dir";
+        }
+
       ];
 
       # hover.nvim keymap is set in luaConfigRC.lsp-custom after hover is required
