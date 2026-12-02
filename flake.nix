@@ -25,13 +25,11 @@
   } @ inputs: {
     packages = nixpkgs.lib.genAttrs [
       "x86_64-linux"
-      "aarch64-darwin"
     ] (system: home-manager.packages.${system});
 
     devShells =
       nixpkgs.lib.genAttrs [
         "x86_64-linux"
-        "aarch64-darwin"
       ] (system: let
         pkgs = import nixpkgs {inherit system;};
         check = pkgs.writeShellApplication {
@@ -68,15 +66,6 @@
         };
       });
 
-    homeConfigurations."peder@macbook" = home-manager.lib.homeManagerConfiguration {
-      pkgs = import nixpkgs {system = "aarch64-darwin";};
-      extraSpecialArgs = {inherit inputs;};
-      modules = [
-        inputs.nvf.homeModules.default
-        inputs.stylix.homeModules.stylix
-        ./macbook/home.nix
-      ];
-    };
 
     nixosConfigurations = {
       lapping = nixpkgs.lib.nixosSystem {
