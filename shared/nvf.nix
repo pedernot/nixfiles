@@ -158,7 +158,6 @@ in {
             symbols = null;
           };
         };
-
       };
 
       notes.todo-comments.enable = true;
@@ -766,7 +765,6 @@ in {
           silent = true;
           desc = "Open parent dir";
         }
-
       ];
 
       augroups = [
@@ -850,7 +848,6 @@ in {
           command = "set filetype=helm";
         }
       ];
-
     };
   };
 }

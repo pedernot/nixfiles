@@ -66,7 +66,6 @@
         };
       });
 
-
     nixosConfigurations = {
       lapping = nixpkgs.lib.nixosSystem {
         specialArgs = {inherit inputs;};
