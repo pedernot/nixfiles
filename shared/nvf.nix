@@ -296,6 +296,15 @@ in {
           require("conform").formatters_by_ft.python = { "ruff_organize_imports", "ruff_format" }
         '';
 
+        rust-format-override = ''
+          require("conform").formatters_by_ft.rust = { "rustfmt"}
+          require("conform").formatters.rustfmt = {
+            options = {
+              nightly = true
+            }
+          }
+        '';
+
         lsp-attach = ''
           vim.api.nvim_create_autocmd("LspAttach", {
             group = vim.api.nvim_create_augroup("UserLspConfig", {}),
@@ -406,6 +415,12 @@ in {
                   lsp_format = "fallback",
                 })
               end, bufopts)
+              vim.api.nvim_create_autocmd("BufWritePre", {
+                pattern = "*",
+                callback = function(args)
+                  require("conform").format({ bufnr = args.buf })
+                end,
+              })
             end,
           })
         '';
